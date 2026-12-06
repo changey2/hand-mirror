@@ -162,34 +162,73 @@ function setPill(node, text, cls) {
   node.className = `pill ${cls}`;
 }
 
+/** 带下载进度的模型获取，返回 ArrayBuffer 供 modelAssetBuffer 使用 */
+async function fetchModelWithProgress(url, onProgress) {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`模型下载失败 HTTP ${res.status}`);
+  const total = Number(res.headers.get('content-length')) || 0;
+  const reader = res.body.getReader();
+  const chunks = [];
+  let received = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    chunks.push(value);
+    received += value.length;
+    if (total) onProgress(Math.min(99, Math.round((received / total) * 100)));
+  }
+  const out = new Uint8Array(received);
+  let off = 0;
+  for (const c of chunks) { out.set(c, off); off += c.length; }
+  return out;
+}
+
 async function initModel() {
   try {
     const vision = await FilesetResolver.forVisionTasks(WASM_ROOT);
-    const opts = (delegate) => ({
-      baseOptions: { modelAssetPath: MODEL_URL, delegate },
+    const modelBuf = await fetchModelWithProgress(MODEL_URL, (pct) => {
+      setPill(el.statusModel, `模型下载 ${pct}%`, 'pill-warn');
+    });
+    setPill(el.statusModel, '模型初始化…', 'pill-warn');
+    const buildOpts = (delegate, useBuffer) => ({
+      baseOptions: useBuffer
+        ? { modelAssetBuffer: modelBuf, delegate }
+        : { modelAssetPath: MODEL_URL, delegate },
       runningMode: 'VIDEO',
       numHands: 1,
       minHandDetectionConfidence: 0.55,
       minHandPresenceConfidence: 0.55,
       minTrackingConfidence: 0.5
     });
-    try {
-      landmarker = await HandLandmarker.createFromOptions(vision, opts('GPU'));
-    } catch (e) {
-      console.warn('GPU 推理不可用，回退 CPU', e);
-      landmarker = await HandLandmarker.createFromOptions(vision, opts('CPU'));
+    // 依次尝试：GPU+内存模型 → CPU+内存模型 → CPU+按路径加载（兼容性兜底）
+    const plans = [['GPU', true], ['CPU', true], ['CPU', false]];
+    let created = false;
+    for (const [delegate, useBuffer] of plans) {
+      try {
+        landmarker = await HandLandmarker.createFromOptions(vision, buildOpts(delegate, useBuffer));
+        created = true;
+        break;
+      } catch (e) {
+        console.warn(`模型创建失败（delegate=${delegate}, buffer=${useBuffer}）`, e);
+      }
     }
+    if (!created) throw new Error('模型创建失败，三种方案均不可用');
     setPill(el.statusModel, '模型就绪', 'pill-ok');
     el.btnStart.disabled = false;
+    el.btnStart.textContent = '开启摄像头';
   } catch (e) {
     console.error(e);
     setPill(el.statusModel, '模型加载失败', 'pill-err');
-    el.camHint.textContent = '模型加载失败：请检查网络是否能访问 jsDelivr 与 Google 存储，或改用本地模型文件。';
+    el.camHint.textContent = '模型加载失败：首次打开需下载约 18 MB 依赖，请检查网络后刷新重试；也可在本地用 启动预览.bat 运行。';
   }
 }
 
 async function startCamera() {
-  if (!landmarker) return;
+  if (!landmarker) {
+    el.camHint.style.display = '';
+    el.camHint.textContent = '模型还在下载/初始化中（首次约 18 MB），稍等片刻再点；网络慢时可能需要 1 分钟以上。';
+    return;
+  }
   try {
     const stream = await navigator.mediaDevices.getUserMedia({
       video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: 'user' },
@@ -438,5 +477,4 @@ el.targetSelect.addEventListener('change', () => {
 // 暴露调试接口：便于在控制台注入通道值检查模型，或用于录制回放二次开发
 window.HandMirror = { hand, chart, filter, state, rec };
 
-el.btnStart.disabled = true;
 initModel();
