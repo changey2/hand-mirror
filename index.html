@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>灵巧手镜像 · HandMirror</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ff6a00'/%3E%3Ctext x='16' y='22' font-size='14' font-family='sans-serif' font-weight='700' fill='white' text-anchor='middle'%3EHM%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="./styles.css" />
+<script type="importmap">
+{
+  "imports": {
+    "three": "./libs/three.module.js",
+    "three/addons/": "./libs/addons/"
+  }
+}
+</script>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="logo">HM</span>
+    <div>
+      <h1>灵巧手镜像 <span class="en">HandMirror</span></h1>
+      <p class="sub">摄像头手部关键点 → 六通道关节角 → 虚拟灵巧手实时镜像</p>
+    </div>
+  </div>
+  <div class="status-group">
+    <span id="statusModel" class="pill pill-idle">模型加载中…</span>
+    <span id="statusHand" class="pill pill-idle">未检测到手</span>
+    <span id="statusFps" class="pill pill-idle">-- FPS</span>
+    <button id="btnStart" class="btn btn-primary">开启摄像头</button>
+  </div>
+</header>
+
+<main class="layout">
+  <!-- 左：视觉区 -->
+  <section class="stage-col">
+    <div class="card stage-card">
+      <div class="card-head">
+        <h2>① 摄像头视图 · 21 关键点</h2>
+        <label class="switch"><input type="checkbox" id="chkMirror" checked /> 镜像显示</label>
+      </div>
+      <div class="stage" id="camStage">
+        <video id="video" playsinline muted></video>
+        <canvas id="overlay"></canvas>
+        <div class="stage-hint" id="camHint">点击右上角“开启摄像头”并允许权限</div>
+      </div>
+    </div>
+
+    <div class="card stage-card">
+      <div class="card-head">
+        <h2>② 虚拟灵巧手 · 六通道伺服模型</h2>
+        <span class="hint">拖动旋转 · 滚轮缩放</span>
+      </div>
+      <div class="stage stage-3d" id="handStage">
+        <canvas id="three"></canvas>
+        <div class="badge-gesture"><span id="gestureBig">--</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 右：数据面板 -->
+  <aside class="panel-col">
+    <div class="card">
+      <div class="card-head"><h2>六通道角度</h2><span class="hint" id="unitHint">0 – 1000</span></div>
+      <div class="bars" id="bars"></div>
+      <div class="curve-wrap">
+        <canvas id="curve"></canvas>
+      </div>
+      <div class="legend" id="legend"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2>映射参数</h2><button id="btnResetParams" class="btn btn-ghost btn-sm">恢复默认</button></div>
+      <div class="params" id="params"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2>训练评估</h2><span class="hint">目标手势匹配度</span></div>
+      <div class="train-row">
+        <select id="targetSelect"></select>
+        <span id="score" class="score">--</span>
+      </div>
+      <div class="score-track"><div class="score-fill" id="scoreFill"></div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2>录制与导出</h2><span class="hint" id="recCount">0 帧</span></div>
+      <div class="rec-row">
+        <button id="btnRec" class="btn btn-outline">开始录制</button>
+        <button id="btnPlay" class="btn btn-ghost">回放</button>
+        <button id="btnJson" class="btn btn-ghost">JSON</button>
+        <button id="btnCsv" class="btn btn-ghost">CSV</button>
+      </div>
+      <div class="play-track"><div class="play-fill" id="playFill"></div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2>映射链路</h2><span class="hint">每帧执行</span></div>
+      <ol class="pipeline">
+        <li><b>关键点</b>MediaPipe 输出 21 个 3D 关键点（worldLandmarks）</li>
+        <li><b>屈曲角</b>三段指节屈曲角求和，归一化到 0–1</li>
+        <li><b>滤波</b>中值滤波 → 死区 → 单帧限幅 → 响应平滑</li>
+        <li><b>驱动</b>六通道映射到 MCP/PIP/DIP 三段关节角</li>
+      </ol>
+    </div>
+  </aside>
+</main>
+
+<footer class="foot">
+  <span>《人工智能基础与应用》课程作品 · 纯前端实现，无需后端与硬件</span>
+  <span id="footTip">基于 MediaPipe HandLandmarker + Three.js</span>
+</footer>
+
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>
