@@ -1,26 +1,29 @@
 @echo off
-chcp 65001 >nul
+chcp 936 >nul
+title HandMirror - ±¾µØÔ¤ÀÀ
 cd /d "%~dp0"
 
 where python >nul 2>nul
-if errorlevel 1 (
-  echo.
-  echo   æœªæ‰¾åˆ° python å‘½ä»¤ï¼Œè¯·å…ˆå®‰è£… Python 3 å¹¶å‹¾é€‰ "Add to PATH"ã€‚
-  echo   æˆ–è€…ç›´æ¥ç”¨ Nodeï¼šnpx serve .
-  echo.
-  pause
-  exit /b 1
-)
+if errorlevel 1 goto NOPY
 
 echo.
-echo   çµå·§æ‰‹é•œåƒ Â· æœ¬åœ°é¢„è§ˆ
-echo   åœ°å€ï¼šhttp://127.0.0.1:8765/index.html
-echo   å…³é—­æœ¬çª—å£å³åœæ­¢æœåŠ¡
+echo   ÁéÇÉÊÖ¾µÏñ - ±¾µØÔ¤ÀÀ
+echo   µØÖ·: http://127.0.0.1:8765/index.html
+echo   ¹Ø±Õ±¾´°¿Ú¼´Í£Ö¹·şÎñ
 echo.
 
 start /b python -m http.server 8765
 timeout /t 2 >nul
 start "" http://127.0.0.1:8765/index.html
-
-echo   æœåŠ¡å·²å¯åŠ¨ã€‚è‹¥æµè§ˆå™¨æç¤ºæ— æ³•è®¿é—®ï¼Œè¯·æ‰‹åŠ¨æ‰“å¼€ä¸Šé¢çš„åœ°å€ã€‚
+echo.
+echo   ·şÎñÒÑÆô¶¯. Èôä¯ÀÀÆ÷ÌáÊ¾ÎŞ·¨·ÃÎÊ, ÇëÊÖ¶¯´ò¿ªÉÏÃæµÄµØÖ·.
 pause >nul
+exit /b 0
+
+:NOPY
+echo.
+echo   Î´ÕÒµ½ python ÃüÁî, ÇëÏÈ°²×° Python 3 ²¢¹´Ñ¡ Add to PATH.
+echo   »ò¸ÄÓÃ: npx serve .
+echo.
+pause
+exit /b 1

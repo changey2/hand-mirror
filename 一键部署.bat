@@ -1,46 +1,41 @@
 @echo off
-chcp 65001 >nul
+chcp 936 >nul
+title HandMirror - ÍÆËÍ²¢²¿Êğ
 cd /d "%~dp0"
-
 echo ================================================
-echo   çµå·§æ‰‹é•œåƒ Â· æ¨é€å¹¶éƒ¨ç½²
+echo   ÁéÇÉÊÖ¾µÏñ - ÍÆËÍ²¢²¿Êğ
 echo ================================================
 echo.
-echo ç›®æ ‡ä»“åº“ï¼šhttps://github.com/changey2/hand-mirror
+echo   Ä¿±ê²Ö¿â: https://github.com/changey2/hand-mirror
 echo.
-echo å¦‚æœè¿™ä¸ªä»“åº“è¿˜ä¸å­˜åœ¨ï¼Œå…ˆåœ¨æµè§ˆå™¨æ‰“å¼€ï¼š
-echo   https://github.com/new?name=hand-mirror
-echo   å¯è§æ€§é€‰ Publicï¼Œä¸è¦å‹¾ README / .gitignore / licenseï¼Œç‚¹ Create
+echo   ÕıÔÚÍÆËÍ, Ê×´Î»áµ¯³ö GitHub µÇÂ¼´°¿Ú, µÇÂ¼Ò»´Î¼´¿É
 echo.
-pause
-
 git remote remove origin 2>nul
 git remote add origin https://github.com/changey2/hand-mirror.git
 git branch -M main
-
-echo æ­£åœ¨æ¨é€ï¼Œé¦–æ¬¡ä¼šå¼¹å‡º GitHub ç™»å½•çª—å£ï¼Œç™»å½•ä¸€æ¬¡å³å¯...
-echo.
 git push -u origin main
 
-if errorlevel 1 (
-  echo.
-  echo æ¨é€å¤±è´¥ã€‚å¸¸è§åŸå› ï¼š
-  echo   1^) ä»“åº“è¿˜æ²¡å»º
-  echo   2^) å»ºä»“åº“æ—¶å‹¾äº† READMEï¼Œå¯¼è‡´å†å²å†²çªï¼Œå…ˆæ‰§è¡Œï¼šgit pull --rebase origin main
-  echo   3^) å¼¹çª—ç™»å½•è¢«å–æ¶ˆ
-  echo.
-  pause
-  exit /b 1
-)
+if errorlevel 1 goto FAIL
 
 echo.
 echo ================================================
-echo   æ¨é€æˆåŠŸ
-echo   æœ€åä¸€æ­¥ï¼ˆæµè§ˆå™¨é‡Œç‚¹ä¸‰ä¸‹ï¼‰ï¼š
-echo   https://github.com/changey2/hand-mirror/settings/pages
-echo   Source é€‰ Deploy from a branch
-echo   Branch é€‰ mainï¼Œç›®å½•é€‰ / (root)ï¼Œç‚¹ Save
-echo   ç­‰ 1-2 åˆ†é’Ÿï¼Œè®¿é—® https://changey2.github.io/hand-mirror/
+echo   ÍÆËÍ³É¹¦
+echo.
+echo   1) ´ò¿ª https://github.com/changey2/hand-mirror/actions
+echo      ¿´ Deploy static site to Pages ÊÇ·ñÔÚÅÜ
+echo   2) µÈ 1-2 ·ÖÖÓ, ·ÃÎÊ:
+echo      https://changey2.github.io/hand-mirror/
 echo ================================================
 echo.
 pause
+exit /b 0
+
+:FAIL
+echo.
+echo   ÍÆËÍÊ§°Ü. ³£¼ûÔ­Òò:
+echo     a) ²Ö¿â»¹Ã»´´½¨
+echo     b) µÇÂ¼´°¿Ú±»È¡Ïû
+echo     c) ÍøÂçĞèÒª´úÀí
+echo.
+pause
+exit /b 1
